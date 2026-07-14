@@ -406,12 +406,51 @@ async function takeScreenshot() {
   const receipt = document.getElementById('receiptCard');
   try {
     showToast('Đang tạo ảnh...', 'success');
-    const canvas = await html2canvas(receipt, {
-      backgroundColor: '#1a1a2e',
+    
+    // Create 9:16 container (e.g. 540x960)
+    const wrapper = document.createElement('div');
+    const targetWidth = 540; 
+    const targetHeight = 960; 
+
+    wrapper.style.width = targetWidth + 'px';
+    wrapper.style.height = targetHeight + 'px';
+    wrapper.style.background = 'linear-gradient(135deg, hsl(220, 35%, 8%) 0%, hsl(260, 30%, 12%) 50%, hsl(220, 35%, 10%) 100%)';
+    wrapper.style.display = 'flex';
+    wrapper.style.alignItems = 'center';
+    wrapper.style.justifyContent = 'center';
+    wrapper.style.padding = '24px';
+    wrapper.style.position = 'fixed';
+    wrapper.style.top = '-9999px';
+    wrapper.style.left = '-9999px';
+    wrapper.style.boxSizing = 'border-box';
+    
+    const clone = receipt.cloneNode(true);
+    clone.style.width = '100%';
+    clone.style.maxWidth = '420px';
+    clone.style.margin = '0';
+    clone.style.backgroundColor = '#1a1f2e'; // Fallback solid background for html2canvas
+    clone.style.border = '1px solid hsla(220, 50%, 50%, 0.15)';
+    clone.style.borderRadius = '20px';
+    
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
+    // Auto scale if receipt is too tall
+    const cloneHeight = clone.offsetHeight;
+    if (cloneHeight > (targetHeight - 48)) {
+       const scaleRatio = (targetHeight - 48) / cloneHeight;
+       clone.style.transform = `scale(${scaleRatio})`;
+       clone.style.transformOrigin = 'center center';
+    }
+
+    const canvas = await html2canvas(wrapper, {
       scale: 2,
       useCORS: true,
-      logging: false
+      logging: false,
+      backgroundColor: '#1a1a2e'
     });
+
+    document.body.removeChild(wrapper);
 
     // Convert to blob and download
     canvas.toBlob(function(blob) {
