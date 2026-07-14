@@ -369,6 +369,7 @@ function fillReceipt() {
       <span class="receipt__label">${pkg.loai === 'combo' ? '🎁 ' : ''}${pkg.ten}</span>
       <span class="receipt__value">${formatCurrency(pkg.gia)}/th</span>
     </div>
+    ${pkg.thanh_phan ? `<div style="font-size:0.75rem; color:var(--text-tertiary); text-align:left; margin-top:-4px; margin-bottom:8px;">↳ ${pkg.thanh_phan}</div>` : ''}
   `).join('');
 
   // Payment
@@ -477,7 +478,7 @@ function createShareLink() {
     n: state.customer.name,
     p: state.customer.phone,
     a: state.customer.address,
-    pk: state.selectedPackages.map(p => ({ t: p.ten, g: p.gia, l: p.loai })),
+    pk: state.selectedPackages.map(p => ({ t: p.ten, g: p.gia, l: p.loai, tp: p.thanh_phan })),
     m: state.payment.months,
     af: state.payment.activationFee,
     dp: state.payment.discountPercent,
@@ -519,7 +520,7 @@ async function saveOrder() {
     ten_khach: state.customer.name,
     sdt_khach: state.customer.phone,
     dia_chi: state.customer.address,
-    goi_cuoc: JSON.stringify(state.selectedPackages.map(p => ({ ten: p.ten, gia: p.gia, loai: p.loai }))),
+    goi_cuoc: JSON.stringify(state.selectedPackages.map(p => ({ ten: p.ten, gia: p.gia, loai: p.loai, thanh_phan: p.thanh_phan }))),
     cuoc_thang: getMonthlyFee(),
     so_thang: state.payment.months,
     phi_hoa_mang: state.payment.activationFee,

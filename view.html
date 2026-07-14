@@ -163,6 +163,7 @@
           <span class="receipt__label">${p.l === 'combo' ? '🎁 ' : ''}${p.t}</span>
           <span class="receipt__value">${formatCurrency(p.g)}/th</span>
         </div>
+        ${p.tp ? `<div style="font-size:0.75rem; color:var(--text-tertiary); text-align:left; margin-top:-4px; margin-bottom:8px;">↳ ${p.tp}</div>` : ''}
       `).join('');
 
       document.getElementById('viewMonthly').textContent = formatCurrency(monthly);
