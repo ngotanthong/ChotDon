@@ -33,7 +33,7 @@ const state = {
     months: 1
   },
   config: {
-    sheetUrl: '',
+    sheetUrl: 'https://script.google.com/macros/s/AKfycbwUOSm-DupBwBMUoX4Sol5VWU7pu-zODtrm0vmreRGNOYzNKeYqbdUSsJrvWnuviM7V/exec',
     activationFee: 300000
   },
   orderId: ''
