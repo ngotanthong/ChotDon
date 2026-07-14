@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Chốt đơn cước viễn thông - Tạo đơn hàng nhanh chóng">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Chốt Đơn - Quản Lý Đơn Hàng</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- html2canvas for screenshot -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ========== HEADER ========== -->
+    <header class="header">
+      <div class="header__logo">
+        <div class="header__icon">📡</div>
+        <div>
+          <div class="header__title">Chốt Đơn</div>
+          <div class="header__subtitle">Quản lý đơn hàng cước</div>
+        </div>
+      </div>
+      <button class="btn btn--sm btn--outline" id="btnConfig" aria-label="Cài đặt">
+        ⚙️
+      </button>
+    </header>
+
+    <!-- ========== PROGRESS BAR ========== -->
+    <nav class="progress" id="progressBar">
+      <div class="progress__step">
+        <div class="progress__dot progress__dot--active" data-step="1">1</div>
+      </div>
+      <div class="progress__line" id="line-1-2"></div>
+      <div class="progress__step">
+        <div class="progress__dot" data-step="2">2</div>
+      </div>
+      <div class="progress__line" id="line-2-3"></div>
+      <div class="progress__step">
+        <div class="progress__dot" data-step="3">3</div>
+      </div>
+      <div class="progress__line" id="line-3-4"></div>
+      <div class="progress__step">
+        <div class="progress__dot" data-step="4">4</div>
+      </div>
+    </nav>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main" id="mainContent">
+
+      <!-- ===== STEP 1: Chọn Gói Cước ===== -->
+      <section class="step-panel step-panel--active" id="step1">
+        <h1 class="section-title">
+          <span class="section-title__icon">📦</span>
+          Chọn Gói Cước
+        </h1>
+
+        <!-- Tabs -->
+        <div class="tabs" id="packageTabs">
+          <button class="tab tab--active" data-tab="le" id="tabLe">Gói Lẻ</button>
+          <button class="tab" data-tab="combo" id="tabCombo">Combo</button>
+        </div>
+
+        <!-- Package Lists -->
+        <div id="packageListLe" class="package-grid">
+          <!-- Filled by JS -->
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+
+        <div id="packageListCombo" class="package-grid hidden">
+          <!-- Filled by JS -->
+        </div>
+
+        <!-- Selected Summary -->
+        <div id="selectedSummary" class="selected-summary hidden">
+          <div class="selected-summary__title">🛒 Đã chọn</div>
+          <div id="selectedItems">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 2: Thông Tin Khách Hàng ===== -->
+      <section class="step-panel" id="step2">
+        <h2 class="section-title">
+          <span class="section-title__icon">👤</span>
+          Thông Tin Khách Hàng
+        </h2>
+
+        <div class="form-group">
+          <label class="form-label" for="customerName">Họ và tên *</label>
+          <input class="form-input" type="text" id="customerName" placeholder="Nguyễn Văn A" required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="customerPhone">Số điện thoại *</label>
+          <input class="form-input" type="tel" id="customerPhone" placeholder="0912 345 678" required autocomplete="tel" inputmode="tel">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="customerAddress">Địa chỉ lắp đặt *</label>
+          <textarea class="form-input" id="customerAddress" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="customerNote">Ghi chú</label>
+          <textarea class="form-input" id="customerNote" placeholder="Ghi chú thêm (tuỳ chọn)"></textarea>
+        </div>
+      </section>
+
+      <!-- ===== STEP 3: Thanh Toán ===== -->
+      <section class="step-panel" id="step3">
+        <h2 class="section-title">
+          <span class="section-title__icon">💰</span>
+          Thanh Toán
+        </h2>
+
+        <!-- Activation Fee -->
+        <div class="payment-section">
+          <div class="payment-section__title">
+            🏷️ Phí Hoà Mạng
+          </div>
+          <div class="discount-control">
+            <div class="discount-header">
+              <span class="form-label" style="margin:0">Giảm giá</span>
+              <span class="discount-value" id="discountDisplay">0%</span>
+            </div>
+            <input type="range" class="discount-slider" id="discountSlider" min="0" max="100" step="10" value="0">
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <span style="font-size:0.7rem;color:var(--text-tertiary)">0%</span>
+              <span style="font-size:0.7rem;color:var(--text-tertiary)">100%</span>
+            </div>
+          </div>
+          <div class="price-row">
+            <span>Phí gốc</span>
+            <span class="price-row__value" id="originalFee">300,000đ</span>
+          </div>
+          <div class="price-row price-row--discount">
+            <span>Giảm giá</span>
+            <span class="price-row__value" id="discountAmount">-0đ</span>
+          </div>
+          <div class="price-row" style="border-top:1px solid var(--glass-border)">
+            <span style="font-weight:600;color:var(--text-primary)">Phí thực thu</span>
+            <span class="price-row__value" id="actualFee" style="color:var(--primary-light)">300,000đ</span>
+          </div>
+        </div>
+
+        <!-- Payment Period -->
+        <div class="payment-section">
+          <div class="payment-section__title">
+            📅 Kỳ Đóng Cước
+          </div>
+          <div class="period-chips" id="periodChips">
+            <button class="period-chip period-chip--active" data-months="1">
+              1
+              <small>tháng</small>
+            </button>
+            <button class="period-chip" data-months="3">
+              3
+              <small>tháng</small>
+            </button>
+            <button class="period-chip" data-months="6">
+              6
+              <small>tháng</small>
+            </button>
+            <button class="period-chip" data-months="9">
+              9
+              <small>tháng</small>
+            </button>
+            <button class="period-chip" data-months="12">
+              12
+              <small>tháng</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="payment-section">
+          <div class="payment-section__title">
+            🧾 Chi Tiết Thanh Toán
+          </div>
+          <div class="price-breakdown">
+            <div class="price-row">
+              <span>Cước/tháng</span>
+              <span class="price-row__value" id="monthlyFeeDisplay">0đ</span>
+            </div>
+            <div class="price-row">
+              <span>Số tháng</span>
+              <span class="price-row__value" id="monthsDisplay">1 tháng</span>
+            </div>
+            <div class="price-row">
+              <span>Tổng cước</span>
+              <span class="price-row__value" id="totalSubscription">0đ</span>
+            </div>
+            <div class="price-row">
+              <span>Phí hoà mạng</span>
+              <span class="price-row__value" id="activationFeeDisplay">300,000đ</span>
+            </div>
+            <div class="price-row price-row--total">
+              <span class="price-row__label">TỔNG CỘNG</span>
+              <span class="price-row__value" id="grandTotal">300,000đ</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 4: Tóm Tắt & Chốt Đơn ===== -->
+      <section class="step-panel" id="step4">
+        <h2 class="section-title">
+          <span class="section-title__icon">✅</span>
+          Tóm Tắt Đơn Hàng
+        </h2>
+
+        <!-- Receipt (for screenshot) -->
+        <div class="receipt" id="receiptCard">
+          <div class="receipt__header">
+            <div class="receipt__logo">📡</div>
+            <div class="receipt__title">ĐƠN HÀNG CƯỚC</div>
+            <div class="receipt__order-id" id="receiptOrderId">DH-20260714-001</div>
+          </div>
+          <div class="receipt__body">
+            <!-- Customer Info -->
+            <div class="receipt__section">
+              <div class="receipt__section-title">Thông tin khách hàng</div>
+              <div class="receipt__row">
+                <span class="receipt__label">Họ tên</span>
+                <span class="receipt__value" id="receiptName">—</span>
+              </div>
+              <div class="receipt__row">
+                <span class="receipt__label">SĐT</span>
+                <span class="receipt__value" id="receiptPhone">—</span>
+              </div>
+              <div class="receipt__row">
+                <span class="receipt__label">Địa chỉ</span>
+                <span class="receipt__value" id="receiptAddress">—</span>
+              </div>
+            </div>
+
+            <!-- Package Info -->
+            <div class="receipt__section">
+              <div class="receipt__section-title">Gói cước đã chọn</div>
+              <div id="receiptPackages">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+
+            <div class="receipt__divider"></div>
+
+            <!-- Payment Summary -->
+            <div class="receipt__section">
+              <div class="receipt__section-title">Chi tiết thanh toán</div>
+              <div class="receipt__row">
+                <span class="receipt__label">Cước/tháng</span>
+                <span class="receipt__value" id="receiptMonthly">—</span>
+              </div>
+              <div class="receipt__row">
+                <span class="receipt__label">Kỳ đóng</span>
+                <span class="receipt__value" id="receiptPeriod">—</span>
+              </div>
+              <div class="receipt__row">
+                <span class="receipt__label">Tổng cước</span>
+                <span class="receipt__value" id="receiptSubTotal">—</span>
+              </div>
+              <div class="receipt__row">
+                <span class="receipt__label">Phí hoà mạng</span>
+                <span class="receipt__value" id="receiptActivation">—</span>
+              </div>
+              <div class="receipt__row" id="receiptDiscountRow">
+                <span class="receipt__label">Giảm giá HM</span>
+                <span class="receipt__value" id="receiptDiscount" style="color:var(--success-light)">—</span>
+              </div>
+            </div>
+
+            <!-- Total -->
+            <div class="receipt__total">
+              <div class="receipt__total-label">Tổng thanh toán</div>
+              <div class="receipt__total-value" id="receiptTotal">0đ</div>
+            </div>
+
+            <!-- Note -->
+            <div class="receipt__section mt-md" id="receiptNoteSection" style="display:none">
+              <div class="receipt__section-title">Ghi chú</div>
+              <div class="receipt__row">
+                <span class="receipt__value" id="receiptNote" style="max-width:100%;text-align:left;color:var(--text-secondary);font-weight:400">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="receipt__footer">
+            <span id="receiptDate">—</span> • Cảm ơn quý khách!
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="actions mt-lg">
+          <button class="btn btn--outline btn--full" id="btnScreenshot">
+            <span class="btn--icon">📸</span>
+            Chụp Tóm Tắt
+          </button>
+          <button class="btn btn--outline btn--full" id="btnShareLink">
+            <span class="btn--icon">🔗</span>
+            Tạo Link Chia Sẻ
+          </button>
+          <button class="btn btn--success btn--full btn--pulse" id="btnConfirm">
+            <span class="btn--icon">✅</span>
+            Xác Nhận & Lưu Đơn
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========== BOTTOM BAR ========== -->
+    <div class="bottom-bar" id="bottomBar">
+      <div class="bottom-bar__info">
+        <div class="bottom-bar__label">Tạm tính</div>
+        <div class="bottom-bar__price" id="bottomPrice">0đ</div>
+      </div>
+      <button class="btn btn--primary bottom-bar__btn" id="btnNext">
+        Tiếp tục →
+      </button>
+    </div>
+
+    <!-- ========== CONFIG MODAL ========== -->
+    <div class="config-modal" id="configModal">
+      <div class="config-modal__overlay" id="configOverlay"></div>
+      <div class="config-modal__content">
+        <div class="config-modal__handle"></div>
+        <h3 class="section-title mb-md">⚙️ Cài Đặt</h3>
+        <div class="form-group">
+          <label class="form-label" for="configSheetUrl">Google Apps Script URL</label>
+          <input class="form-input" type="url" id="configSheetUrl" placeholder="https://script.google.com/macros/s/...">
+          <small style="color:var(--text-tertiary);font-size:0.7rem;margin-top:4px;display:block">
+            Dán URL Web App từ Google Apps Script tại đây
+          </small>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="configActivationFee">Phí hoà mạng (VNĐ)</label>
+          <input class="form-input" type="number" id="configActivationFee" value="300000" inputmode="numeric">
+        </div>
+        <div class="actions--row" style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn--outline" id="btnConfigCancel" style="flex:1">Huỷ</button>
+          <button class="btn btn--primary" id="btnConfigSave" style="flex:1">Lưu</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast" id="toast">
+    <span class="toast__icon" id="toastIcon">✅</span>
+    <span id="toastMessage">Thành công!</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

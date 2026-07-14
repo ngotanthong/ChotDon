@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Xem đơn hàng cước viễn thông">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Xem Đơn Hàng</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="view-page" id="viewPage">
+
+    <!-- Loading -->
+    <div id="loadingState" class="text-center">
+      <div class="empty-state">
+        <div class="spinner" style="width:40px;height:40px;border-width:3px;margin:0 auto 16px"></div>
+        <div class="empty-state__text">Đang tải đơn hàng...</div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div id="errorState" class="hidden">
+      <div class="empty-state">
+        <div class="empty-state__icon">😕</div>
+        <div class="empty-state__text">Không tìm thấy đơn hàng<br>Link có thể đã hết hạn hoặc không hợp lệ.</div>
+      </div>
+    </div>
+
+    <!-- Receipt -->
+    <div id="receiptView" class="hidden">
+      <div class="receipt" id="viewReceipt">
+        <div class="receipt__header">
+          <div class="receipt__logo">📡</div>
+          <div class="receipt__title">ĐƠN HÀNG CƯỚC</div>
+          <div class="receipt__order-id" id="viewOrderId">—</div>
+        </div>
+        <div class="receipt__body">
+          <!-- Customer Info -->
+          <div class="receipt__section">
+            <div class="receipt__section-title">Thông tin khách hàng</div>
+            <div class="receipt__row">
+              <span class="receipt__label">Họ tên</span>
+              <span class="receipt__value" id="viewName">—</span>
+            </div>
+            <div class="receipt__row">
+              <span class="receipt__label">SĐT</span>
+              <span class="receipt__value" id="viewPhone">—</span>
+            </div>
+            <div class="receipt__row">
+              <span class="receipt__label">Địa chỉ</span>
+              <span class="receipt__value" id="viewAddress">—</span>
+            </div>
+          </div>
+
+          <!-- Package Info -->
+          <div class="receipt__section">
+            <div class="receipt__section-title">Gói cước đã chọn</div>
+            <div id="viewPackages">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <div class="receipt__divider"></div>
+
+          <!-- Payment Summary -->
+          <div class="receipt__section">
+            <div class="receipt__section-title">Chi tiết thanh toán</div>
+            <div class="receipt__row">
+              <span class="receipt__label">Cước/tháng</span>
+              <span class="receipt__value" id="viewMonthly">—</span>
+            </div>
+            <div class="receipt__row">
+              <span class="receipt__label">Kỳ đóng</span>
+              <span class="receipt__value" id="viewPeriod">—</span>
+            </div>
+            <div class="receipt__row">
+              <span class="receipt__label">Tổng cước</span>
+              <span class="receipt__value" id="viewSubTotal">—</span>
+            </div>
+            <div class="receipt__row">
+              <span class="receipt__label">Phí hoà mạng</span>
+              <span class="receipt__value" id="viewActivation">—</span>
+            </div>
+            <div class="receipt__row" id="viewDiscountRow" style="display:none">
+              <span class="receipt__label">Giảm giá HM</span>
+              <span class="receipt__value" id="viewDiscount" style="color:var(--success-light)">—</span>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="receipt__total">
+            <div class="receipt__total-label">Tổng thanh toán</div>
+            <div class="receipt__total-value" id="viewTotal">0đ</div>
+          </div>
+
+          <!-- Note -->
+          <div class="receipt__section mt-md" id="viewNoteSection" style="display:none">
+            <div class="receipt__section-title">Ghi chú</div>
+            <div class="receipt__row">
+              <span class="receipt__value" id="viewNote" style="max-width:100%;text-align:left;color:var(--text-secondary);font-weight:400">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="receipt__footer">
+          <span id="viewDate">—</span> • Cảm ơn quý khách!
+        </div>
+      </div>
+
+      <!-- Status badge -->
+      <div class="text-center mt-lg">
+        <span class="status-badge status-badge--success">
+          ✅ Đơn hàng hợp lệ
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ===== View Page Logic =====
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const encoded = urlParams.get('d');
+
+      if (!encoded) {
+        showError();
+        return;
+      }
+
+      try {
+        const jsonStr = decodeURIComponent(atob(encoded));
+        const data = JSON.parse(jsonStr);
+        displayOrder(data);
+      } catch (e) {
+        console.error('Failed to decode order data:', e);
+        showError();
+      }
+    });
+
+    function displayOrder(data) {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('receiptView').classList.remove('hidden');
+
+      document.getElementById('viewOrderId').textContent = data.id || '—';
+      document.getElementById('viewName').textContent = data.n || '—';
+      document.getElementById('viewPhone').textContent = data.p || '—';
+      document.getElementById('viewAddress').textContent = data.a || '—';
+
+      // Packages
+      const packages = data.pk || [];
+      const monthly = packages.reduce((sum, p) => sum + p.g, 0);
+      const months = data.m || 1;
+      const activationFee = data.af || 300000;
+      const discountPercent = data.dp || 0;
+      const discountAmount = activationFee * (discountPercent / 100);
+      const actualFee = activationFee - discountAmount;
+      const total = (monthly * months) + actualFee;
+
+      const pkgContainer = document.getElementById('viewPackages');
+      pkgContainer.innerHTML = packages.map(p => `
+        <div class="receipt__row">
+          <span class="receipt__label">${p.l === 'combo' ? '🎁 ' : ''}${p.t}</span>
+          <span class="receipt__value">${formatCurrency(p.g)}/th</span>
+        </div>
+      `).join('');
+
+      document.getElementById('viewMonthly').textContent = formatCurrency(monthly);
+      document.getElementById('viewPeriod').textContent = months + ' tháng';
+      document.getElementById('viewSubTotal').textContent = formatCurrency(monthly * months);
+      document.getElementById('viewActivation').textContent = formatCurrency(activationFee);
+
+      if (discountPercent > 0) {
+        document.getElementById('viewDiscountRow').style.display = 'flex';
+        document.getElementById('viewDiscount').textContent = '-' + formatCurrency(discountAmount) + ' (' + discountPercent + '%)';
+      }
+
+      document.getElementById('viewTotal').textContent = formatCurrency(total);
+
+      if (data.nt) {
+        document.getElementById('viewNoteSection').style.display = 'block';
+        document.getElementById('viewNote').textContent = data.nt;
+      }
+
+      // Date
+      if (data.dt) {
+        document.getElementById('viewDate').textContent = new Date(data.dt).toLocaleDateString('vi-VN', {
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit'
+        });
+      }
+
+      // Update page title
+      document.title = 'Đơn hàng ' + (data.id || '') + ' - ' + (data.n || '');
+    }
+
+    function showError() {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('errorState').classList.remove('hidden');
+    }
+
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('vi-VN').format(amount) + 'đ';
+    }
+  </script>
+</body>
+</html>
