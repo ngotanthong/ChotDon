@@ -212,7 +212,7 @@ function getDiscountedActivationFee() {
 }
 
 function getGrandTotal() {
-  const monthlyTotal = getMonthlyFee() * state.payment.months;
+  const monthlyTotal = state.payment.months === 1 ? 0 : getMonthlyFee() * state.payment.months;
   const activationFee = getDiscountedActivationFee();
   return monthlyTotal + activationFee;
 }
@@ -227,8 +227,9 @@ function updatePriceDisplay() {
 
   // Step 3 displays
   document.getElementById('monthlyFeeDisplay').textContent = formatCurrency(monthly);
-  document.getElementById('monthsDisplay').textContent = state.payment.months + ' tháng';
-  document.getElementById('totalSubscription').textContent = formatCurrency(monthly * state.payment.months);
+  document.getElementById('monthsDisplay').textContent = state.payment.months + ' tháng' + (state.payment.months === 12 ? ' (Tặng 1 tháng)' : '');
+  const monthlyTotal = state.payment.months === 1 ? 0 : (monthly * state.payment.months);
+  document.getElementById('totalSubscription').textContent = formatCurrency(monthlyTotal);
   document.getElementById('grandTotal').textContent = formatCurrency(total);
 
   updateFeeDisplay();
@@ -374,8 +375,9 @@ function fillReceipt() {
 
   // Payment
   document.getElementById('receiptMonthly').textContent = formatCurrency(monthly);
-  document.getElementById('receiptPeriod').textContent = state.payment.months + ' tháng';
-  document.getElementById('receiptSubTotal').textContent = formatCurrency(monthly * state.payment.months);
+  document.getElementById('receiptPeriod').textContent = state.payment.months + ' tháng' + (state.payment.months === 12 ? ' (Tặng 1 tháng)' : '');
+  const monthlyTotal = state.payment.months === 1 ? 0 : (monthly * state.payment.months);
+  document.getElementById('receiptSubTotal').textContent = formatCurrency(monthlyTotal);
   document.getElementById('receiptActivation').textContent = formatCurrency(activationFee);
 
   if (state.payment.discountPercent > 0) {

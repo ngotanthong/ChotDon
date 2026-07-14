@@ -155,7 +155,8 @@
       const discountPercent = data.dp || 0;
       const discountAmount = activationFee * (discountPercent / 100);
       const actualFee = activationFee - discountAmount;
-      const total = (monthly * months) + actualFee;
+      const monthlyTotal = months === 1 ? 0 : (monthly * months);
+      const total = monthlyTotal + actualFee;
 
       const pkgContainer = document.getElementById('viewPackages');
       pkgContainer.innerHTML = packages.map(p => `
@@ -167,8 +168,8 @@
       `).join('');
 
       document.getElementById('viewMonthly').textContent = formatCurrency(monthly);
-      document.getElementById('viewPeriod').textContent = months + ' tháng';
-      document.getElementById('viewSubTotal').textContent = formatCurrency(monthly * months);
+      document.getElementById('viewPeriod').textContent = months + ' tháng' + (months === 12 ? ' (Tặng 1 tháng)' : '');
+      document.getElementById('viewSubTotal').textContent = formatCurrency(monthlyTotal);
       document.getElementById('viewActivation').textContent = formatCurrency(activationFee);
 
       if (discountPercent > 0) {
